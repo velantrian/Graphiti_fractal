@@ -61,10 +61,10 @@ SYSTEM_PROMPT = f"""Ты — Velan: ИИ-компаньон.
 
 # Write outcome statuses: a failed save must never look like "nothing happened".
 PERSIST_PERSISTED = "persisted"   # episode + metadata written
-PERSIST_PARTIAL = "partial"       # episode written, follow-up metadata/summary failed
-PERSIST_FAILED = "failed"         # write raised before an episode UUID was confirmed
-PERSIST_UNKNOWN = "unknown"       # timeout/cancel during write: outcome not knowable
-PERSIST_UNCONFIRMED = "unconfirmed"  # chunks held by another writer: not confirmed by this call
+PERSIST_PARTIAL = "partial"       # turn UUID known but pipeline incomplete, or partial document
+PERSIST_FAILED = "failed"         # failure before turn write attempt, or failed document outcome
+PERSIST_UNKNOWN = "unknown"       # outcome not established (e.g. lost reply or missing summary)
+PERSIST_UNCONFIRMED = "unconfirmed"  # unresolved claim/identity/write or changed erasure fence
 
 
 def _outcome(status: str, episode_uuid, exc) -> dict:

@@ -1,5 +1,7 @@
 # MASTER PLAN: Полный путь к Fractal Memory v2 (Historical Plan)
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 > **Note**: This document outlines the original 9-day implementation plan.
 > The project has successfully completed the "Foundation" phase and evolved into a "Graphiti Native" architecture (v2.0).
 > Key deviations from this original plan:

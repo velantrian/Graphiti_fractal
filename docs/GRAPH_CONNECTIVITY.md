@@ -1,5 +1,7 @@
 # Диагностика связности графа (Cypher без APOC)
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 Эти запросы помогают понять, как данные связаны между собой и есть ли "мосты" между слоями.
 
 ## 1. Проверка компонент связности (упрощенная)

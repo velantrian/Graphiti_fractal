@@ -80,7 +80,9 @@ active:
   retrieval: separate bounded search per namespace, application-level merge/rank
   chat_persistence: enabled
   provenance_for_new_derived_artifacts: explicit source UUID lineage
-  destructive_operations_default: disabled
+  hard_delete_and_clear_all_default: disabled
+  graphrag_inspired_retrieval: [auto, local, global, drift]
+  mcp_require_read_receipt_default: false
 ```
 
 ## Bounded / gated architecture
@@ -114,7 +116,7 @@ bounded:
 
 Do not infer runtime adoption from documentation or dependencies mentioning:
 
-- GraphRAG;
+- Microsoft GraphRAG (the Fractal-inspired read-side policy is already active; see [`GRAPHRAG_RETRIEVAL.md`](../GRAPHRAG_RETRIEVAL.md));
 - KAG;
 - CAG;
 - PostgreSQL;
@@ -150,13 +152,13 @@ Do not replace scoped searches with one unscoped global Graphiti search unless e
 
 Cross-namespace `SAME_AS` bridges are not part of the active retrieval authority path.
 
-The [D2 admission check](../ERASURE_VARIANT_B.md#text-changed-between-search-and-admission-d2) excludes ambiguous candidates and candidates whose full text changed after search.
+The [D2 admission check](../ERASURE_VARIANT_B.md#text-changed-between-search-and-admission-d2) excludes ambiguous candidates and candidates whose full text changed after search. For callers without `_raw_text`, only identity and erasure state are checked. Do not equate this guard with universal atomic freshness across all read surfaces.
 
 ## MCP retellings and erasure
 
-Use the [MCP receipt contract](../ERASURE_VARIANT_B.md#mcp-retellings-read-receipts-and-the-deletion-of-their-derivatives) for `memory.search_knowledge`, `memory.remember`, and `memory.upload`. When saving a retelling, pass `derived_from` with the server-issued receipt ID and the selected source IDs. The receipt records what was shown. The client declares which sources it used.
+Use the [MCP receipt contract](../ERASURE_VARIANT_B.md#mcp-retellings-read-receipts-and-the-deletion-of-their-derivatives) for `memory.search_knowledge`, `memory.remember`, and `memory.upload`. When saving a retelling, pass `derived_from` with the server-issued receipt ID and the selected source IDs. The receipt records what was shown. The client declares which sources it used. See [`MCP_USAGE.md`](../MCP_USAGE.md) for the current tool names, configuration and a copyable payload. Receipts are issued only by `memory.search_knowledge` (not chat or experience recall), expire after one hour, and are not yet purged automatically.
 
-Erasure follows verified lineage through the derived graph. For an unsettled write, related and unknown erasure events remain open. Only related events receive late-write marks. Legacy writes without lineage can survive erasure in the default compatibility mode. See the [scoped relation rule](../ERASURE_VARIANT_B.md#scoped-receipt-attempt--erasure-relation-pr-64-follow-up).
+Erasure follows verified lineage through the derived graph. For an unsettled write, related and unknown erasure events remain open. Only related events receive late-write marks. Legacy writes without lineage can survive erasure in the default compatibility mode. `FRACTAL_MCP_REQUIRE_READ_RECEIPT=1` rejects every `memory.remember` / `memory.upload` without a valid receipt, including standalone notes. It is not enabled by this documentation; real client compatibility still needs validation. See the [scoped relation rule](../ERASURE_VARIANT_B.md#scoped-receipt-attempt--erasure-relation-pr-64-follow-up).
 
 ## Trust boundary
 
@@ -171,6 +173,8 @@ Read `core/model_policy.py` before asserting active model defaults.
 Do not infer current provider/model support from historical docs. Embedding-model changes require explicit index identity / reindex consideration and must not be coupled silently to chat-model changes.
 
 ## Validation semantics
+
+The always-on `tests/test_documentation_contract.py` checks selected documentation contracts against source declarations and examples. A documentation-contract PASS is not runtime or production evidence.
 
 ```text
 file exists

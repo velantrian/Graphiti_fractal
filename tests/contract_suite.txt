@@ -3,6 +3,7 @@ tests/test_security_contract.py
 tests/test_instance_contract.py
 tests/test_model_policy.py
 tests/test_runtime_dependency_policy.py
+tests/test_documentation_contract.py
 tests/test_memory_lifecycle.py
 tests/test_memory_import.py
 tests/test_memory_ops.py

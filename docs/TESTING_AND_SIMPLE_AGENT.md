@@ -1,5 +1,7 @@
 # 🧪 ПОЛНЫЙ ГАЙД: Как Видеть и Тестировать Память
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 ## Часть 1: Как Увидеть Что Сохраняется
 
 ### Способ 1: Neo4j Browser (Визуально в Браузере)

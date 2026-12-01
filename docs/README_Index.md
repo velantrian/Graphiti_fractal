@@ -28,6 +28,10 @@
 | Реализация L1/L2/L3 | `../layers/` |
 | Canonical ingest | `../knowledge/ingest.py` |
 | Scoped memory/retrieval | `../core/memory_ops.py` |
+| Current MCP client instructions | [MCP_USAGE.md](MCP_USAGE.md) |
+| Active bounded retrieval policy | [GRAPHRAG_RETRIEVAL.md](GRAPHRAG_RETRIEVAL.md) |
+| Current erasure and read receipt contract | [ERASURE_VARIANT_B.md](ERASURE_VARIANT_B.md) |
+| Backup/restore evidence limits | [BACKUP_RECOVERY_STATUS.md](BACKUP_RECOVERY_STATUS.md) |
 
 ## 📜 Historical development trail
 
