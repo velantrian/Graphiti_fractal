@@ -449,7 +449,7 @@ MCP stdio server:
 python -m mcp_server
 ```
 
-Актуальные имена инструментов, настройка владельца, пример `derived_from` и ограничения: [MCP usage](docs/MCP_USAGE.md). По умолчанию `FRACTAL_MCP_REQUIRE_READ_RECEIPT=0` (совместимость); `1` требует действительную квитанцию для **каждого** вызова `memory.remember` и `memory.upload`, включая новые заметки. Включение — отдельное решение владельца после проверки клиентов.
+Актуальные имена инструментов, настройка владельца, пример `derived_from` и ограничения: [MCP usage](docs/MCP_USAGE.md). По умолчанию `FRACTAL_MCP_REQUIRE_READ_RECEIPT=0` (совместимость); `FRACTAL_MCP_REQUIRE_READ_RECEIPT=1` требует действительную квитанцию для **каждого** вызова `memory.remember` и `memory.upload`, включая новые заметки. Включение — отдельное решение владельца после проверки клиентов.
 
 ---
 
