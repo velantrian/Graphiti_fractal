@@ -1,5 +1,7 @@
 # Refactoring Changelog
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 ## Version 2.0.0 - Architecture Improvements
 
 ### 1. Centralized Configuration (`core/config.py`)

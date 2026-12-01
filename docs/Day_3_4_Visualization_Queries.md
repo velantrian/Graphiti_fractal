@@ -1,5 +1,7 @@
 # ДЕНЬ 3-4: Visualization & Verification
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 ## День 3: Neo4j Bloom + Query Verification
 
 ### 🎯 Цель

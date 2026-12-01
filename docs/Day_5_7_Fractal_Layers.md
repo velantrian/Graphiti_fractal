@@ -1,5 +1,7 @@
 # ДЕНЬ 5-7: Fractal Layers Implementation (Historical Log)
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 > **Warning**: This document represents the *initial design* and prototype code from Days 5-7.
 > Current implementation (v2.0) differs significantly:
 > - **L2** uses native Graphiti Communities (`graphiti.build_communities()`).

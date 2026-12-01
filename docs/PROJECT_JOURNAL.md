@@ -1,6 +1,6 @@
 # 📓 Журнал проекта · Graphiti Fractal
 
-**27 ноября 2026 · Рабочая графовая память · Graphiti + Neo4j**
+**1 декабря 2026 · Сверка состояния на main от 27 ноября · Graphiti + Neo4j**
 
 [🤖 Вход для ИИ](ai/README.md) · [🗺️ Архитектура](../SYSTEM_OVERVIEW.md) · [🧪 Журнал Fractal Lab](https://github.com/velantrian/Graphiti_fractal_lab/blob/main/docs/PROJECT_JOURNAL.md)
 
@@ -23,12 +23,15 @@
 
 На коммите `8b7a8c8` в `main` прошли 176 интеграционных тестов Neo4j, контракты Python 3.10 и 3.12 и сборка Docker. Вызов реального LLM-провайдера пропущен. [Neo4j CI](https://github.com/velantrian/Graphiti_fractal/actions/runs/46003456180) · [CI](https://github.com/velantrian/Graphiti_fractal/actions/runs/46003456293)
 
+Сверка 01.12.2026 на [`9f6fe24`](https://github.com/velantrian/Graphiti_fractal/commit/9f6fe24fceaf56120ff46ffe1f2c1f1302cf3f14): оба Python-контракта — 261 passed, 1 xfailed каждый; Neo4j — 176 passed; проверки decoy rejection — 5 passed для integration и 5 passed для E2E admission; E2E admission — 2 passed, 1 skipped (реальная модель); Docker build — PASS. [CI](https://github.com/velantrian/Graphiti_fractal/actions/runs/46008742202) · [Neo4j](https://github.com/velantrian/Graphiti_fractal/actions/runs/46008742122). Это свидетельство базового SHA, не результат нового документационного патча.
+
 ## Откуда продолжить
 
 | Статус | Следующее действие | Как понять, что готово |
 |---|---|---|
 | 🟡 Нужен ключ провайдера | Запустить вручную workflow «Provider E2E (Opt-In)» на `main`. | Тест `test_provider_backed_ingest_and_recall_roundtrip` выполнен, а не пропущен; результат записан со SHA. |
 | 🟡 Проверка клиента MCP | Проверить на реальном OpenClaw передачу `read_receipt` в `derived_from`. После проверки клиентов решить, включать ли `FRACTAL_MCP_REQUIRE_READ_RECEIPT=1`. | Есть результат цикла «поиск → пересказ → удаление». Без квитанции режим совместимости допускает записи, которые могут пережить удаление источника. |
+| ⚪ Backup/restore NOT VERIFIED | Провести изолированный restore roundtrip по [протоколу](BACKUP_RECOVERY_STATUS.md). | Есть проверенные counts, provenance/temporal parity и retrieval fixture; хеши backup сами по себе не доказывают восстановление. |
 | ⏳ Перед внедрением | Запустить [сухой прогон](../scripts/erasure_dry_run.py) на изолированной копии рабочей базы. | Есть отчёт по старым `deleted=true`, пробелам в происхождении и незакрытым попыткам записи. |
 | 🟡 Решение владельца | Определить судьбу старых меток и объектов без надёжной истории происхождения. | Владелец видит, какие объекты и группы затронет выбранная миграция. |
 | 🔬 Отдельный этап | Оценить перенос правил удаления в Lab. | Выбранные правила подтверждены тестами для каждого заявленного хранилища. |

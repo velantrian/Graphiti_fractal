@@ -1,5 +1,7 @@
 # ДЕНЬ 8-9: Interactive Visualization & Performance
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 ## День 8: D3.js/Cytoscape Visualization
 
 ### 🎯 Цель: Интерактивный граф в браузере

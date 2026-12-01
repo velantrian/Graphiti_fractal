@@ -1,5 +1,7 @@
 # ДЕНЬ 2: Custom Entity Types & Extraction
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database.
+
 ## 🎯 Цель дня
 Определить и протестировать автоматическую экстракцию кастомных сущностей из текста.
 

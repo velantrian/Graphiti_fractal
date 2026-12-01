@@ -243,13 +243,13 @@ GraphRAG is especially interesting when a question is not “find the nearest ch
 
 ## Fractal decision
 
-**RESEARCH, not installed.** Fractal already has Graphiti Communities and L2/L3 synthesis. The right next step is **evaluation against GraphRAG ideas**, not importing a second graph stack.
+**Microsoft GraphRAG: RESEARCH, not installed.** Fractal's own bounded GraphRAG-inspired `auto / local / global / drift` retrieval policy is already on the `MemoryOps` read path (see [`GRAPHRAG_RETRIEVAL.md`](GRAPHRAG_RETRIEVAL.md)). It filters and reweights existing scoped Graphiti results, not a second graph stack or full Microsoft GraphRAG implementation. Comparative quality/latency still need evaluation.
 
 Possible bounded research questions:
 
 - Would community-report style summaries improve L3?
-- Would DRIFT-like local/global routing improve recall?
-- Can those ideas be implemented using existing Graphiti communities without a parallel authority?
+- Does the implemented bounded DRIFT-inspired local/global policy improve recall compared with the existing hybrid baseline?
+- How well does the active policy preserve temporal/source coverage without a parallel authority?
 
 ---
 

@@ -153,10 +153,13 @@ model output ≠ durable fact
 │   ├── bearer-token data routes
 │   ├── destructive ops off by default
 │   ├── embedding fail-closed
-│   └── unique ingest claim + exact UUID finalization
+│   ├── unique ingest claim + exact UUID finalization
+│   ├── D2 candidate admission (identity / visibility / freshness)
+│   ├── MCP read receipts + declared-source lineage
+│   └── scoped erasure / durable unsettled-write holds
 │
 └── 🔬 Research / adjacent
-    ├── GraphRAG / KAG / CAG
+    ├── Microsoft GraphRAG / KAG / CAG
     ├── PostgreSQL / pgvector
     ├── alternative graph backends
     └── causal / GDS read-side experiments
@@ -177,12 +180,14 @@ model output ≠ durable fact
    ↓
 🔎 separate bounded Graphiti searches
    ↓
-📦 merge + rank at application layer
+🛡️ D2: visibility / identity / full-text freshness
+   ↓
+📦 merge + rank / bounded retrieval mode
    ↓
 🗣️ model answer
 ```
 
-Fractal не выполняет один скрытый unscoped query по всей памяти. Несколько namespaces ищутся отдельно, а результаты объединяются приложением.
+Fractal не выполняет один скрытый unscoped query по всей памяти. Несколько namespaces ищутся отдельно, а результаты объединяются приложением. В `MemoryOps` D2 сравнивает исходный текст кандидата с актуальным текстом Neo4j до выдачи; без `_raw_text` проверка ограничена identity/visibility. Это не гарантия истинности и не общая гарантия атомарного чтения всех поверхностей. Политика `auto / local / global / drift` использует тот же граф, а не второй retrieval engine. [D2](docs/ERASURE_VARIANT_B.md#text-changed-between-search-and-admission-d2) · [GraphRAG-inspired policy](docs/GRAPHRAG_RETRIEVAL.md).
 
 ### ✍️ B. Ingestion path
 
@@ -204,6 +209,14 @@ Fractal не выполняет один скрытый unscoped query по вс
 
 Concurrent duplicate protection закрывается на app-boundary unique claim. Это **не означает**, что внутренняя Graphiti transaction магически стала частью одной внешней транзакции.
 
+### 🧾 C. MCP provenance и scoped erasure
+
+`memory.search_knowledge` выдаёт `read_receipt` для возвращённых источников (эпизоды/сущности, срок действия — один час). При пересказе клиент передаёт `derived_from` с ID квитанции и выбранными UUID. Сервер проверяет источники до Graphiti и при атомарной финализации чанка. Квитанция подтверждает выдачу источников, а не полноту их использования клиентом.
+
+Удаление следует по сохранённому происхождению через группы и извлечённые сущности/рёбра/сообщества. Зависимые объекты скрываются; независимо подтверждаемые объекты могут вернуться после чистой пересборки. Незавершённая receipt-запись сохраняет durable hold на производный граф группы назначения. Связь с событием удаления классифицируется как `RELATED / UNRELATED / UNKNOWN`: связанные и неопределённые события удерживаются открытыми, доказанно независимые могут завершиться, exposure marks разрешены только для связанных. Без достаточного основания восстановление не объявляет группу безопасной.
+
+В режиме совместимости агентский пересказ без квитанции может пережить удаление оригинала. `FRACTAL_MCP_REQUIRE_READ_RECEIPT=1` требует квитанцию для всех `memory.remember` / `memory.upload`, даже новых заметок; по умолчанию выключено. Реальный клиент OpenClaw и legacy migration ещё требуют отдельной проверки. См. [MCP usage](docs/MCP_USAGE.md) и [Variant B contract](docs/ERASURE_VARIANT_B.md#scoped-receipt-attempt--erasure-relation-pr-64-follow-up).
+
 ---
 
 ## 📊 Что существует сегодня
@@ -215,13 +228,16 @@ Concurrent duplicate protection закрывается на app-boundary unique 
 | 🧩 Scoped namespaces | ✅ **ACTIVE** | `personal/project/knowledge/experience`; imports изолирован |
 | 🔎 Adaptive recall | ✅ **ACTIVE** | `off / auto / always` без второго classifier LLM |
 | 💬 Chat persistence | ✅ **ACTIVE** | persisted turns + bounded summary lifecycle |
-| 🧾 Exact provenance for new derived artifacts | ✅ **ACTIVE** | source UUID lineage для новых summary/L3 paths |
+| 🧾 Exact provenance for new derived artifacts | ✅ **ACTIVE** | source UUID lineage для новых summary/L3 paths и заявленных MCP-пересказов |
+| 🛡️ D2 candidate admission | ✅ **ACTIVE** | видимость, однозначность, freshness полного текста при наличии `_raw_text` |
+| 🗑️ Scoped erasure / receipt attempts | ✅ / 🟡 | containment и durable recovery; legacy без lineage и строгий MCP режим ограничены |
+| 🔎 Fractal GraphRAG-inspired retrieval | 🟡 **ACTIVE / BOUNDED** | `auto / local / global / drift`; отдельная оценка качества |
 | 🔐 Canonical ingest claim | ✅ **TESTED** | live Neo4j contract закрывает app-side duplicate race |
 | 🔁 Promotion scoring | 🟡 **EXPLAIN / GATED** | считает eligibility; durable promotion writer не активирован |
 | 🧪 Consolidation | 🟡 **DRY_RUN** | планирует, но не пишет автоматически |
 | 📥 External imports | 🟡 **ISOLATED** | explicit apply, но origin остаётся untrusted |
 | 🪜 L1/L2/L3 | ✅ / 🟡 | operational views; L3 — bounded synthesis, не Canon |
-| 🕸️ GraphRAG / KAG / CAG | 🔬 **RESEARCH** | не параллельные active pipelines |
+| 🕸️ Microsoft GraphRAG / KAG / CAG | 🔬 **RESEARCH** | не параллельные active pipelines |
 | 🗃️ PostgreSQL / pgvector | 🔬 **ADJACENT** | не active memory authority |
 | 🐞 LadybugDB / Kuzu alternatives | 🔬 **RESEARCH** | migration не активирована |
 | 🧮 Causal / GDS write-back | ❌ **NOT AUTHORIZED** | read-side research не равен runtime adoption |
@@ -321,12 +337,13 @@ Applied material остаётся `untrusted`, попадает в namespace `im
 | Статус | Значение |
 |---|---|
 | `pending` | запись запущена, итог ещё неизвестен |
-| `persisted` | episode и metadata записаны |
-| `partial` | episode записан, но последующие metadata/summary упали |
-| `failed` | ошибка до подтверждения episode UUID; детали в `error` |
-| `unknown` | таймаут/отмена во время записи — итог неизвестен |
+| `persisted` | turn и metadata подтверждены, либо completeness документа = `complete` |
+| `partial` | turn имеет UUID, но pipeline не завершён, либо completeness документа = `partial` (например, часть чанков не сохранена или деградировала) |
+| `unconfirmed` | подтверждение неполное: чужой claim, неопределённый upstream write/identity, пересечение с erasure fence и другие случаи `completeness=unconfirmed` |
+| `failed` | turn не дошёл до попытки записи, либо документ имеет `completeness=failed` / legacy `status=error`; не использовать как доказательство отсутствия всех данных |
+| `unknown` | итог не установлен: например, сбой после начала записи без известного UUID или отсутствующая сводка документа |
 
-404 означает «id неизвестен/вытеснен» (in-memory bounded registry, не переживает рестарт) — **не** успех.
+404 означает «id неизвестен/вытеснен» (in-memory registry, максимум 1000 записей по порядку последнего обновления, не переживает рестарт) — **не** успех и не доказательство отсутствия данных. Счётчики длинного документа включают `chunks`, `added`, `skipped_existing`, `skipped_claim_held`, `unconfirmed_existing`, `unconfirmed_writes`, `failed_chunks`, `degraded_chunks`. Детали: [README — persist outcome](README.md#-видимость-сохранения-persist-outcome).
 
 ---
 
@@ -363,7 +380,8 @@ Embedding model не должен автоматически меняться в
 | Graphiti | temporal/episodic knowledge graph | ✅ ACTIVE |
 | Neo4j | durable property graph | ✅ ACTIVE |
 | PostgreSQL / pgvector | relational/vector adjacent path | 🔬 ADJACENT |
-| GraphRAG / KAG / CAG | retrieval/reasoning research references | 🔬 RESEARCH |
+| Fractal GraphRAG-inspired policy | read-side routing and weighting | 🟡 ACTIVE / BOUNDED |
+| Microsoft GraphRAG / KAG / CAG | retrieval/reasoning research references | 🔬 RESEARCH |
 | KV / prefix cache | inference compute reuse | ⚙️ INFERENCE LAYER |
 | OpenClaw memory patterns | selected lifecycle ideas | 🟡 BOUNDED ADOPTION |
 
@@ -381,6 +399,7 @@ Evidence-backed evolution map: [`docs/TECHNOLOGY_EVOLUTION.md`](docs/TECHNOLOGY_
 - ❌ green CI не означает production authorization;
 - ❌ Fractal не является multi-user SaaS security boundary;
 - ❌ provider-backed E2E не считается пройденным без реального provider secret и запуска.
+- ❌ backup manifest не доказывает полноценный restore или переносимость памяти между ассистентами. См. [Backup/recovery status](docs/BACKUP_RECOVERY_STATUS.md).
 
 ---
 
@@ -400,7 +419,7 @@ docker compose up -d
 - 🕸️ Neo4j Browser — `http://127.0.0.1:7474`
 - 🔌 Bolt — `127.0.0.1:7687`
 
-Destructive operations выключены по умолчанию через `FRACTAL_ALLOW_HARD_DELETE=0` и `FRACTAL_ALLOW_CLEAR_ALL=0`.
+Hard delete и clear-all выключены по умолчанию (soft delete доступен) через `FRACTAL_ALLOW_HARD_DELETE=0` и `FRACTAL_ALLOW_CLEAR_ALL=0`.
 
 ---
 
@@ -425,6 +444,8 @@ Always-on CI и live Neo4j integration подтверждают внутренн
 | Если вам нужно… | Документ |
 |---|---|
 | 🤖 работать как AI coding agent / auditor | [`docs/ai/README.md`](docs/ai/README.md) |
+| 🔌 подключить MCP-клиент | [`docs/MCP_USAGE.md`](docs/MCP_USAGE.md) |
+| 🛡️ проверить D2 и erasure recovery | [`docs/ERASURE_VARIANT_B.md`](docs/ERASURE_VARIANT_B.md) |
 | 🧠 понять историю model policy | [`docs/AI_MODEL_EVOLUTION.md`](docs/AI_MODEL_EVOLUTION.md) |
 | 🧱 понять выбор технологий | [`docs/TECHNOLOGY_EVOLUTION.md`](docs/TECHNOLOGY_EVOLUTION.md) |
 | 🦞 понять заимствованные memory patterns | [`docs/OPENCLAW_ADOPTED_PATTERNS.md`](docs/OPENCLAW_ADOPTED_PATTERNS.md) |

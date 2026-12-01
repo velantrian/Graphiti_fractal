@@ -1,5 +1,7 @@
 # MemoryOps: High-Level Memory Operations
 
+> **Status: HISTORICAL / NON-AUTHORITATIVE** — preserved development snapshot, not current runtime instructions. Use [README](../README.md), [AI entrypoint](ai/README.md) and [test database isolation](TEST_DATABASE_ISOLATION.md) for current behavior. Do not run old commands against a working database. See [current MCP usage](MCP_USAGE.md) for real tool names and the single-owner contract. Old error handling and performance examples are not current guarantees.
+
 ## Overview
 
 MemoryOps provides a unified, high-level interface for working with Graphiti's memory system. It abstracts away the complexity of direct Graphiti operations while preserving all the intelligence of entity extraction, fact analysis, and temporal reasoning.

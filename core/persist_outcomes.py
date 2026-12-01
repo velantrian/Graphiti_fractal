@@ -3,9 +3,9 @@
 Chat turns and long documents are persisted in background tasks (``spawn``), so the
 HTTP response cannot carry the final result. Each write gets a unique ``persist_id``;
 its status starts as ``pending`` and is replaced by the final outcome
-(persisted / partial / failed / unknown). Callers poll ``GET /persist/{persist_id}``.
+(persisted / partial / unconfirmed / failed / unknown). Callers poll ``GET /persist/{persist_id}``.
 
-Bounded LRU: oldest entries are evicted beyond ``MAX_ENTRIES`` so the map cannot grow
+Bounded by last record/update order: oldest entries are evicted beyond ``MAX_ENTRIES`` so the map cannot grow
 without limit. Evicted/unknown ids read back as ``None`` (endpoint returns 404) —
 never as success.
 """
